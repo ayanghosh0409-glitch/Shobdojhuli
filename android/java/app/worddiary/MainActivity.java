@@ -118,7 +118,33 @@ public class MainActivity extends Activity {
     }
 
     /* Network calls run here so that the page is not limited by browser cross-origin rules. */
+    private boolean night() {
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        web.evaluateJavascript("window.__daily && window.__daily()", null);
+    }
+
     private class Bridge {
+        @JavascriptInterface public boolean night() { return MainActivity.this.night(); }
+
+        @JavascriptInterface public String todayWord() { return Daily.todayWord(MainActivity.this); }
+
+        /* Status and navigation bars follow the page. 0x2000 and 0x10 ask for dark icons on a light bar. */
+        @JavascriptInterface public void bars(final boolean dark) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    getWindow().setStatusBarColor(dark ? 0xFF101815 : 0xFFF6F3E9);
+                    getWindow().setNavigationBarColor(dark ? 0xFF1A2420 : 0xFFFFFDF7);
+                    getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : 0x2000 | 0x10);
+                    web.setBackgroundColor(dark ? 0xFF101815 : 0xFFF6F3E9);
+                }
+            });
+        }
+
         @JavascriptInterface public void sync(String words) { Daily.prefs(MainActivity.this).edit().putString("words", words).apply(); }
 
         @JavascriptInterface public String opened() { String id = openId; openId = ""; return id; }

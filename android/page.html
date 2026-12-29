@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shobdojhuli</title>
+<style>
+:root{--bg:#F6F3E9;--surface:#FFFDF7;--ink:#14463A;--accent:#A8431A;--hi:#F6D77A;--tint:#FBF0D0;--text:#17211D;--muted:#526058;--line:#E3E0D2;--pill:#DCEADF;--ok:#1F6B45;--card:#14463A;--onHi:#14463A;--btn:#14463A;--onBtn:#FFFFFF;--onAccent:#FFFFFF;color-scheme:light}
+:root[data-theme=night]{--bg:#101815;--surface:#1A2420;--ink:#A8D8C0;--accent:#FF8A65;--hi:#F6D77A;--tint:#302D1D;--text:#EEF4F0;--muted:#A3B5AC;--line:#2C3A34;--pill:#263F35;--ok:#7ED6A0;--card:#1F4A3D;--onHi:#17211D;--btn:#A8D8C0;--onBtn:#101815;--onAccent:#1A1B1A;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px;padding:0 12px}
+input,textarea,select{width:100%;background:var(--surface);border:1px solid var(--muted);border-radius:12px;padding:10px 12px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 10px 0 0;accent-color:var(--btn)}
+h1{margin:0;font-size:22px;color:var(--ink)}
+h2{margin:0 0 10px;font-size:18px;color:var(--ink)}
+h3{margin:18px 0 8px;font-size:14px;color:var(--muted)}
+svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:0 16px 170px;max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:8px 0}
+.icon{width:48px;height:48px;padding:12px;color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.soft{color:var(--muted);font-size:14px;margin:4px 0}
+.box{background:var(--surface);border-radius:18px;padding:16px}
+.primary{background:var(--btn);color:var(--onBtn);border-radius:22px;font-weight:700;padding:0 20px}
+.link{color:var(--ink);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);color:#fff;border-radius:24px;padding:18px 20px}
+.card small{color:#F6D77A;font-size:13px}
+.card .word{font-size:32px;font-weight:700;margin:2px 0;overflow-wrap:anywhere}
+.card .row{margin-top:12px}
+.used{display:inline-flex;align-items:center;gap:8px;background:var(--hi);color:var(--onHi);border-radius:22px;font-weight:700;padding:0 18px 0 14px}
+.used svg{width:18px;height:18px}
+.ghost{border:1px solid #fff;border-radius:22px;padding:0 18px}
+#filter{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#dayBtn{text-align:left;padding:4px 0;line-height:1.25}
+#dayBtn b{display:block;font-size:17px}
+#dayBtn span{color:var(--muted);font-size:13px}
+.seg{display:flex;background:var(--line);border-radius:25px;padding:3px}
+.seg button{border-radius:22px;padding:0 16px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700}
+.list{border-radius:18px;overflow:hidden;display:flex;flex-direction:column;gap:1px;background:var(--line)}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 16px;background:var(--surface);text-align:left;text-decoration:none;color:var(--text)}
+.item>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item b{display:block;font-size:19px}
+.item span{color:var(--muted);font-size:14px}
+.item>svg{color:var(--muted);width:18px;height:18px}
+.tick{width:24px;height:24px;border-radius:12px;background:var(--tint);color:var(--ok);display:flex;align-items:center;justify-content:center}
+.tick svg{width:16px;height:16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--surface);border-top:1px solid var(--line)}
+nav button{flex:1;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--muted)}
+nav i{display:flex;justify-content:center;align-items:center;width:64px;height:32px;border-radius:16px}
+nav button[aria-pressed=true]{color:var(--ink);font-weight:700}
+nav button[aria-pressed=true] i{background:var(--pill)}
+#fab{position:fixed;right:16px;bottom:90px;height:56px;display:flex;align-items:center;gap:8px;background:var(--accent);color:var(--onAccent);border-radius:28px;font-weight:700;padding:0 22px 0 18px;box-shadow:0 6px 16px #0004}
+#big{font-size:36px;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.practice{background:var(--tint);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.practice p{margin:0}
+#artText{white-space:pre-wrap;line-height:1.8}
+mark{background:var(--hi);color:var(--onHi);border-radius:4px;padding:0 3px}
+.danger{color:var(--accent)}
+dialog{width:100%;max-width:560px;max-height:88%;margin:auto auto 0;border:0;border-radius:28px 28px 0 0;padding:16px 20px 28px;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:#0008}
+.option{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:10px 16px;border:1px solid var(--line);border-radius:18px;text-align:left;margin-bottom:12px}
+.option i{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:22px;background:var(--pill);color:var(--ink)}
+.option b{display:block;color:var(--ink)}
+.option span span{color:var(--muted);font-size:14px}
+.full{width:100%}
+#preview{max-width:100%;max-height:45vh;display:block;margin:0 auto 10px;border-radius:12px}
+.rev{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}
+#note{position:fixed;left:16px;right:16px;top:8px;z-index:5;background:var(--text);color:var(--bg);border-radius:14px;padding:12px 16px;margin:0}
+</style>
+</head>
+<body>
+<p id="note" role="status" hidden></p>
+
+<main id="home">
+<header class="top"><h1 id="title">Shobdojhuli</h1><button class="icon" id="gear" aria-label="Settings" data-i="gear"></button></header>
+<div class="stack">
+<section class="card" id="todayCard" hidden><small>Today's word</small><div class="word" id="todayWord"></div><div id="todayMeaning"></div>
+<div class="row"><button class="used" id="todayUsed"></button><button class="ghost" id="todaySee">See articles</button></div></section>
+<div id="filter"><button id="dayBtn" aria-label="Choose another day"></button><div class="seg" id="langs"><button data-l="bn">বাংলা</button><button data-l="en">English</button></div></div>
+<div id="wordsView"><div class="list" id="list"></div><p class="soft" id="empty"></p></div>
+<article class="box" id="readView" hidden><h2 id="artTitle"></h2><p class="soft" id="artNote"></p><div id="artText"></div><div class="row" style="margin-top:14px"><button class="primary" id="write">Write the article</button></div></article>
+<div id="historyView" hidden><label for="pick">Pick a day</label><input type="date" id="pick"><p class="soft" id="pickNote" role="status"></p><div id="history"></div></div>
+</div>
+</main>
+
+<main id="wordPage" hidden>
+<header class="top"><button class="icon" id="back" aria-label="Back" data-i="back"></button><button class="link" id="editBtn">Edit</button></header>
+<div class="stack">
+<div id="wordInfo"><h1 id="big"></h1><div id="meaning" style="font-size:19px"></div><p class="soft" id="meta"></p><div id="hints"></div>
+<div class="row"><button class="used" id="wordUsed"></button><button class="link" id="findMeaning">Find meaning</button></div></div>
+<form class="box stack" id="editForm" hidden><label>Word<input id="eWord" required></label><label>Meaning<input id="eMean"></label><div class="row"><button class="primary">Save changes</button><button type="button" class="link" id="eCancel">Cancel</button></div></form>
+<section class="practice"><label for="sentence"><b>Use it in your own sentence</b></label><textarea id="sentence" rows="3" placeholder="Write one sentence"></textarea><button class="primary" id="saveSentence">Save sentence</button><div id="sentences"></div></section>
+<div class="list" id="links"></div>
+<div class="row"><button class="link" id="find"></button><button class="danger" id="del">Delete word</button></div>
+</div>
+</main>
+
+<main id="settingsPage" hidden>
+<header class="top"><button class="icon" id="setBack" aria-label="Back" data-i="back"></button><h1>Settings</h1><span style="width:48px"></span></header>
+<div class="stack">
+<section class="box"><h2>Appearance</h2><select id="theme" aria-label="Appearance"><option value="auto">Same as phone</option><option value="day">Day</option><option value="night">Night</option></select></section>
+<section class="box" id="daily" hidden><h2>Daily word</h2><label class="row"><span><input type="checkbox" id="dailyOn">Notify me once a day</span></label><p><label for="dailyAt">Time</label><input type="time" id="dailyAt" value="09:00"></p><button class="link" id="dailyTest">Send a test now</button><p class="soft" id="dailyNote" role="status"></p></section>
+<section class="box stack"><h2 style="margin:0">Gemini key</h2><p class="soft">Reading photos, finding meanings and writing articles use your own free key. It stays on this phone. <a href="https://aistudio.google.com/apikey">Get a key</a></p><input id="key" type="password" placeholder="Paste your Gemini API key" aria-label="Gemini API key"><input id="model" placeholder="Model (leave empty for automatic)" aria-label="Model"><button class="primary" id="saveKey">Save</button></section>
+</div>
+</main>
+
+<button id="fab" data-i="plus"><span>Add words</span></button>
+<nav id="nav"><button data-v="words"><i data-i="list"></i>Words</button><button data-v="read"><i data-i="book"></i>Read</button><button data-v="history"><i data-i="clock"></i>History</button></nav>
+
+<dialog id="addSheet" aria-label="Add words"><h2>Add words</h2>
+<button class="option" id="camBtn"><i data-i="cam"></i><span><b>Take a photo</b><span>Of your handwritten list</span></span></button>
+<button class="option" id="galBtn"><i data-i="img"></i><span><b>Choose from gallery</b><span>A photo or screenshot</span></span></button>
+<button class="option" id="typeBtn"><i data-i="pen"></i><span><b>Type a word</b><span>The meaning is found for you</span></span></button>
+<button class="full" id="addCancel">Cancel</button>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden></dialog>
+<dialog id="photo" aria-label="Your photo"><img id="preview" alt="Your photo of noted words"><p class="soft" id="photoNote" role="status"></p><div class="row"><button class="link" id="rotate">Rotate</button><button class="primary" id="read">Read the words</button><button class="link" id="cancelPhoto">Cancel</button></div></dialog>
+<dialog id="review" aria-label="Check words"><h2>Check the spellings</h2><div id="revRows"></div><div class="row"><button class="primary" id="save">Save to today</button><button class="link" id="more">Add a row</button><button class="link" id="discard">Discard</button></div></dialog>
+
+<script>
+(()=>{
+const SEED=/*SEED*/null;
+const ICONS={gear:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',chev:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',back:'M15 6l-6 6 6 6',book:'M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',clock:'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',cam:'M4 8h3l2-2h6l2 2h3v11H4zM12 10.5a3 3 0 100 6 3 3 0 000-6z',img:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',pen:'M4 20l4-1L19 8l-3-3L5 16z',check:'M5 12l5 5 9-10'};
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICONS[n]);s.append(p);return s};
+for(const e of document.querySelectorAll('[data-i]'))e.prepend(icon(e.dataset.i));
+const iso=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const today=()=>iso(Date.now());
+const nice=(d,year)=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',...(year?{year:'numeric'}:{})});
+const langOf=w=>/[\u0980-\u09FF]/.test(w)?'bn':'en';
+let words=[],arts={},day=null,lang='bn',tab='words',open=null,settings=false,photo=null,shownFor=null;
+const busy=new Set(),messages={};
+
+/* phone services */
+const waiting={};let seq=0;
+window.__reply=(id,status,text)=>{waiting[id]?.({status,text});delete waiting[id]};
+const http=(url,key='',body='')=>new Promise(res=>{waiting[++seq]=res;Native.http(seq,url,key,body)});
+async function ask(prompt,image){
+  const key=localStorage.getItem('key');if(!key){showSettings();throw{code:'no_key'}}
+  const parts=[{text:prompt}];if(image)parts.unshift({inline_data:{mime_type:'image/jpeg',data:image}});
+  const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}});
+  const own=localStorage.getItem('model');let last={code:'upstream'};
+  for(const m of own?[own]:['gemini-3.1-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite']){
+    const r=await http('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',key,body);
+    if(r.status===200){try{const t=JSON.parse(r.text).candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join('');return JSON.parse(t.replace(/^```(json)?|```$/g,'').trim())}catch{throw{code:'invalid_json'}}}
+    if(r.status===0)throw{code:'offline'};
+    if(r.status===401||r.status===403||(r.status===400&&r.text.includes('API_KEY')))throw{code:'bad_key'};
+    last={code:r.status===429?'rate_limited':'upstream'};
+  }
+  throw last;
+}
+const why=e=>({no_key:'Add your Gemini key in Settings first.',bad_key:'The Gemini key was not accepted. Check it in Settings.',rate_limited:'The free limit is used up for now. Try again later.',offline:'Could not connect. Check your internet.',invalid_json:'The answer came back garbled. Try again.'}[e&&e.code]||'That did not work. Please try again.');
+let noteTimer;
+function say(m){$('note').textContent=m;$('note').hidden=!m;clearTimeout(noteTimer);if(m)noteTimer=setTimeout(()=>$('note').hidden=true,5000)}
+const persist=()=>{try{localStorage.setItem('diary',JSON.stringify({words,arts}));Native.sync?.(JSON.stringify(words))}catch{say('This phone could not save. Free some space and try again.')}};
+
+/* appearance */
+function applyTheme(){
+  const pick=localStorage.getItem('theme')||'auto';
+  const night=pick==='night'||(pick==='auto'&&(Native.night?Native.night():matchMedia('(prefers-color-scheme: dark)').matches));
+  document.documentElement.dataset.theme=night?'night':'day';Native.bars?.(night);
+}
+
+/* what is on screen */
+const days=()=>[...new Set(words.map(w=>w.date))].sort().reverse();
+const list=()=>words.filter(w=>w.date===day&&w.lang===lang).sort((a,b)=>a.created-b.created);
+const usedToday=w=>(w.used||[]).some(t=>iso(t)===today());
+const times=n=>n===1?'1 time':n+' times';
+function todaysWord(){
+  /* the notification's word wins; otherwise the card keeps one word all day */
+  let kept={};try{kept=JSON.parse(localStorage.getItem('card'))||{}}catch{}
+  const sent=Native.todayWord?.(),w=words.find(x=>x.id===sent)||words.find(x=>x.id===kept.id&&kept.date===today()&&x.meaning);if(w)return w;
+  /* the least used words take turns, one each day */
+  const c=words.filter(x=>x.meaning).sort((a,b)=>a.created-b.created);if(!c.length)return;
+  const low=Math.min(...c.map(x=>(x.used||[]).filter(t=>iso(t)!==today()).length));
+  const pool=c.filter(x=>(x.used||[]).filter(t=>iso(t)!==today()).length===low);
+  const pick=pool[Math.floor(Date.parse(today())/864e5)%pool.length];
+  localStorage.setItem('card',JSON.stringify({date:today(),id:pick.id}));return pick;
+}
+function usedButton(b,w){b.replaceChildren(icon('check'),usedToday(w)?'Used today':'I used it');b.setAttribute('aria-pressed',usedToday(w));b.onclick=()=>{toggleUsed(w)}}
+function toggleUsed(w){
+  w.used=usedToday(w)?w.used.filter(t=>iso(t)!==today()):[...(w.used||[]),Date.now()];persist();render();
+}
+
+function render(){
+  const all=days();
+  if(!all.includes(day))day=all[0]||today();
+  if(!list().length&&words.some(w=>w.date===day))lang=lang==='bn'?'en':'bn';
+  const w=words.find(x=>x.id===open);if(!w)open=null;
+  $('home').hidden=settings||!!open;$('wordPage').hidden=settings||!open;$('settingsPage').hidden=!settings;
+  $('nav').hidden=settings||!!open;$('fab').hidden=settings||!!open||tab!=='words';
+  for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.v===tab);
+  renderHome();if(open)renderWord(w);
+}
+function renderHome(){
+  const ws=list(),t=todaysWord();
+  $('title').textContent=tab==='words'?'Shobdojhuli':tab==='read'?'Read':'History';
+  $('todayCard').hidden=tab!=='words'||!t;
+  if(t){$('todayWord').textContent=t.word;$('todayMeaning').textContent=t.meaning;usedButton($('todayUsed'),t);$('todaySee').onclick=()=>openWord(t.id)}
+  $('filter').hidden=tab==='history'||!words.length;
+  const n=words.filter(w=>w.date===day),u=n.filter(w=>w.used?.length).length;
+  $('dayBtn').replaceChildren(el('b',{textContent:(day===today()?'Today, ':'')+nice(day)+' ▾'}),el('span',{textContent:n.length+(n.length===1?' word, ':' words, ')+u+' used'}));
+  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l===lang);
+  $('wordsView').hidden=tab!=='words';$('readView').hidden=tab!=='read';$('historyView').hidden=tab!=='history';
+  $('list').replaceChildren(...ws.map(w=>{
+    const b=el('button',{className:'item'},el('div',{},el('b',{textContent:w.word}),el('span',{textContent:w.meaning||(busy.has('m'+w.id)?'Looking up the meaning…':'No meaning yet')})));
+    if(w.used?.length)b.append(el('i',{className:'tick',title:'Used '+times(w.used.length)},icon('check')));
+    b.append(icon('chev'));b.dataset.id=w.id;b.onclick=()=>openWord(w.id);return b;
+  }));
+  $('empty').textContent=ws.length?'':!words.length?'No words yet. Tap Add words to start.':'No '+(lang==='bn'?'Bengali':'English')+' words for this day.';
+  if(tab==='read')renderArt(ws);
+  if(tab==='history')renderHistory();
+}
+function renderArt(ws){
+  const key=day+'_'+lang,a=arts[key],writing=busy.has(key);
+  $('artTitle').textContent=a?a.title:'Article of the day';
+  $('artText').replaceChildren(...(a?a.body.split(/\[\[(.+?)\]\]/).map((s,i)=>i%2?el('mark',{textContent:s}):document.createTextNode(s)):[]));
+  const stale=a&&ws.map(w=>w.word).sort().join()!==[...a.words].sort().join();
+  $('artNote').textContent=messages[key]||(!ws.length?'Add words first, then write an article with them.':a?(stale?'Your words changed since this was written. Write it again to include them.':''):ws.length===1?'One short piece using this word.':'One short piece using all '+ws.length+' words of this day.');
+  $('write').disabled=writing||!ws.length;$('write').textContent=writing?'Writing…':a?'Write it again':'Write the article';
+}
+function renderHistory(){
+  const all=days();let month='';
+  $('history').replaceChildren();$('pick').min=all[all.length-1]||today();$('pick').max=today();
+  for(const d of all){
+    const m=new Date(d+'T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    if(m!==month){month=m;$('history').append(el('h3',{textContent:m}),el('div',{className:'list'}))}
+    const ws=words.filter(w=>w.date===d),bn=ws.filter(w=>w.lang==='bn').length,en=ws.length-bn,u=ws.filter(w=>w.used?.length).length;
+    $('history').lastChild.append(el('button',{className:'item',onclick:()=>goDay(d)},el('div',{},el('b',{textContent:nice(d,true)}),el('span',{textContent:[bn&&bn+' বাংলা',en&&en+' English',u+' used'].filter(Boolean).join(' · ')})),icon('chev')));
+  }
+}
+function renderWord(w){
+  if(shownFor!==w.id){shownFor=w.id;$('sentence').value='';$('editForm').hidden=true;$('wordInfo').hidden=false;$('del').textContent='Delete word';scrollTo(0,0)}
+  $('big').textContent=w.word;
+  $('meaning').textContent=w.meaning||(busy.has('m'+w.id)?'Looking up the meaning…':'No meaning yet');
+  $('meta').textContent='Saved '+nice(w.date)+' · used '+times((w.used||[]).length);
+  $('hints').replaceChildren(...[w.auto&&'Meaning suggested by AI. Please check it.',w.note,messages[w.id]].filter(Boolean).map(t=>el('p',{className:'soft',textContent:t})));
+  usedButton($('wordUsed'),w);
+  $('findMeaning').hidden=!!w.meaning||busy.has('m'+w.id);
+  $('sentences').replaceChildren(...[...(w.sentences||[])].reverse().map(s=>el('p',{textContent:'“'+s.text+'”'})));
+  const link=(url,title,sub)=>el('a',{className:'item',href:url,target:'_blank',rel:'noopener'},el('div',{},el('b',{textContent:title}),el('span',{textContent:sub})),icon('chev'));
+  $('links').replaceChildren(...(w.refs||[]).filter(r=>/^https?:\/\//.test(r.url)).map(r=>link(r.url,r.title||r.url,r.line||'Article that uses the word')),link('https://www.google.com/search?q='+encodeURIComponent(w.word),'Search the web','Opens in your browser'));
+  $('find').textContent=busy.has(w.id)?'Searching the web…':w.refs?.length?'Search again':'Find articles';$('find').disabled=busy.has(w.id);
+}
+
+function goDay(d){day=d;tab='words';render();scrollTo(0,0)}
+function openWord(id){const w=words.find(x=>x.id===id);if(!w)return;day=w.date;lang=w.lang;open=id;settings=false;shownFor=null;render()}
+function showSettings(){for(const d of document.querySelectorAll('dialog[open]'))if(d.id!=='review')d.close();if($('review').open)$('review').close();settings=true;dailyShow();render();scrollTo(0,0)}
+const current=()=>words.find(w=>w.id===open);
+
+window.__back=()=>{
+  const d=document.querySelector('dialog[open]');if(d){d.close();return true}
+  if(settings){settings=false;render();return true}
+  if(open){open=null;render();return true}
+  if(tab!=='words'){tab='words';render();return true}
+  return false;
+};
+
+/* meanings and articles */
+async function fillMeanings(items){
+  const need=items.filter(w=>!w.meaning&&!busy.has('m'+w.id));if(!need.length)return;
+  need.forEach(w=>delete messages[w.id]);
+  if(!localStorage.getItem('key')){need.forEach(w=>messages[w.id]='To get the meaning, add your Gemini key in Settings.');return render()}
+  need.forEach(w=>busy.add('m'+w.id));render();
+  try{
+    const r=await ask('Give a short dictionary meaning for each word or phrase below. Explain Bengali words in Bengali and English words in English. If you do not recognise one, or it looks misspelled, return an empty meaning for it; do not guess. Reply with only a JSON array of {"word":"","meaning":""} in the same order.\n\n'+need.map(w=>w.word).join('\n'));
+    need.forEach((w,n)=>{
+      const m=String((r.find?.(x=>x?.word===w.word)||r[n])?.meaning||'').trim();
+      if(!words.includes(w)||w.meaning)return;
+      if(m){w.meaning=m;w.auto=true;if(w.note?.startsWith('Meaning not settled'))w.note=''}
+      else messages[w.id]='No meaning found. Check the spelling, then tap Edit.';
+    });
+    persist();
+  }catch(e){need.forEach(w=>messages[w.id]=why(e))}
+  need.forEach(w=>busy.delete('m'+w.id));render();
+}
+async function findRefs(w){
+  busy.add(w.id);delete messages[w.id];render();
+  const q=encodeURIComponent('"'+w.word+'"'),bn=w.lang==='bn',found=[];let ok=0;
+  try{
+    const r=await http('https://'+(bn?'bn':'en')+'.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=3&srprop=snippet&srsearch='+q);
+    if(r.status===200){ok++;for(const p of JSON.parse(r.text).query.search){
+      const line=new DOMParser().parseFromString(p.snippet,'text/html').body.textContent;
+      found.push({url:'https://'+(bn?'bn':'en')+'.wikipedia.org/?curid='+p.pageid,title:'Wikipedia: '+p.title,line:line.slice(0,160)+'…'});
+    }}
+  }catch{}
+  try{
+    const r=await http('https://news.google.com/rss/search?q='+q+(bn?'&hl=bn&gl=BD&ceid=BD:bn':'&hl=en-IN&gl=IN&ceid=IN:en'));
+    if(r.status===200){ok++;const x=new DOMParser().parseFromString(r.text,'text/xml');
+      [...x.querySelectorAll('item')].map(n=>({url:n.querySelector('link')?.textContent||'',title:n.querySelector('title')?.textContent||''}))
+        .filter(n=>n.title.toLowerCase().includes(w.word.toLowerCase())).slice(0,3).forEach(n=>found.push({url:n.url,title:n.title,line:'News headline'}));
+    }
+  }catch{}
+  const have=new Set((w.refs||[]).map(x=>x.url)),fresh=found.filter(f=>!have.has(f.url));
+  if(fresh.length){w.refs=[...fresh,...(w.refs||[])].slice(0,8);persist()}
+  else messages[w.id]=ok?'No new article found this time.':'Could not connect. Check your internet and try again.';
+  busy.delete(w.id);render();
+}
+$('write').onclick=async()=>{
+  const ws=list(),d=day,l=lang,key=d+'_'+l;if(!ws.length)return;
+  busy.add(key);delete messages[key];render();
+  try{
+    const r=await ask('Write a short, natural diary-style article in '+(l==='bn'?'standard modern Bengali (চলিত ভাষা)':'clear everyday English')+' that uses every word below at least once, correctly and in the sense given, so the reader learns how to use it in conversation. Use several short paragraphs. Wrap each use of a listed word (including its inflected form) in [[double brackets]]. If an entry looks misspelled or is not a real word, use the closest real word. Reply with only JSON {"title":"","article":""}.\n\n'+ws.map(w=>w.word+' : '+(w.meaning||'')).join('\n'));
+    if(!r?.article)throw{code:'invalid_json'};
+    arts[key]={date:d,lang:l,title:String(r.title||'Article of the day'),body:String(r.article),words:ws.map(w=>w.word),updated:Date.now()};persist();
+  }catch(e){messages[key]=why(e)}
+  busy.delete(key);render();
+};
+
+/* one word */
+$('back').onclick=()=>window.__back();
+$('findMeaning').onclick=()=>fillMeanings([current()]);
+$('find').onclick=()=>findRefs(current());
+$('saveSentence').onclick=()=>{
+  const w=current(),text=$('sentence').value.trim();if(!text)return say('Write a sentence first.');
+  (w.sentences||=[]).push({text,at:Date.now()});if(!usedToday(w))(w.used||=[]).push(Date.now());
+  $('sentence').value='';persist();render();
+};
+$('del').onclick=()=>{
+  if($('del').textContent==='Delete word'){$('del').textContent='Tap again to delete';return}
+  words=words.filter(x=>x.id!==open);open=null;persist();render();
+};
+$('editBtn').onclick=()=>{const w=current();$('eWord').value=w.word;$('eMean').value=w.meaning||'';$('editForm').hidden=false;$('wordInfo').hidden=true};
+$('eCancel').onclick=()=>{$('editForm').hidden=true;$('wordInfo').hidden=false};
+$('editForm').onsubmit=e=>{
+  e.preventDefault();const w=current(),word=$('eWord').value.trim();if(!word)return;
+  const patch={word,meaning:$('eMean').value.trim(),lang:langOf(word),note:'',auto:false};
+  if(word!==w.word)patch.refs=[];
+  Object.assign(w,patch);lang=w.lang;persist();$('eCancel').onclick();render();fillMeanings([w]);
+};
+
+/* adding words */
+function addRow(w='',m=''){
+  const n=$('revRows').children.length;
+  const r=el('div',{className:'rev'},el('input',{id:'rw'+n,value:w,placeholder:'Word',ariaLabel:'Word'}),el('input',{id:'rm'+n,value:m,placeholder:'Meaning (optional)',ariaLabel:'Meaning'}),el('button',{textContent:'✕',ariaLabel:'Remove row',onclick:()=>r.remove()}));
+  $('revRows').append(r);
+}
+const startReview=()=>{$('revRows').replaceChildren();$('review').showModal()};
+$('fab').onclick=()=>$('addSheet').showModal();
+$('addCancel').onclick=()=>$('addSheet').close();
+$('addSheet').onclick=e=>{if(e.target===$('addSheet')&&e.offsetY<0)$('addSheet').close()};
+$('typeBtn').onclick=()=>{$('addSheet').close();startReview();addRow();$('rw0').focus()};
+$('more').onclick=()=>addRow();
+$('discard').onclick=()=>$('review').close();
+$('save').onclick=()=>{
+  const added=[];let i=0;
+  for(const r of $('revRows').children){
+    const [a,b]=r.querySelectorAll('input'),word=a.value.trim();if(!word)continue;
+    const w={id:Date.now()+'-'+i,word,meaning:b.value.trim(),lang:langOf(word),date:today(),created:Date.now()+i++,refs:[]};
+    if(r.dataset.unsure)w.note='Hard to read in the photo. Check the spelling.';words.push(w);added.push(w);
+  }
+  $('review').close();if(!added.length)return;
+  persist();day=today();lang=added[0].lang;tab='words';render();fillMeanings(added);(async()=>{for(const w of added)await findRefs(w)})();
+};
+$('camBtn').onclick=()=>$('cam').click();
+$('galBtn').onclick=()=>$('gal').click();
+function show(blob){photo=blob;URL.revokeObjectURL($('preview').src);$('preview').src=URL.createObjectURL(blob)}
+for(const id of ['cam','gal'])$(id).onchange=e=>{const f=e.target.files[0];if(f){$('addSheet').close();$('photoNote').textContent='';show(f);$('photo').showModal()}e.target.value=''};
+$('cancelPhoto').onclick=()=>$('photo').close();
+async function scaled(blob,turn){
+  const img=await createImageBitmap(blob),k=Math.min(1,1600/Math.max(img.width,img.height)),w=img.width*k,h=img.height*k;
+  const c=el('canvas',{width:turn?h:w,height:turn?w:h}),x=c.getContext('2d');if(turn){x.translate(h,0);x.rotate(Math.PI/2)}x.drawImage(img,0,0,w,h);return c;
+}
+$('rotate').onclick=async()=>{try{(await scaled(photo,true)).toBlob(show,'image/jpeg',.9)}catch{$('photoNote').textContent='This picture could not be rotated.'}};
+$('read').onclick=async()=>{
+  $('read').disabled=true;$('read').textContent='Reading…';$('photoNote').textContent='';
+  try{
+    const data=(await scaled(photo,false)).toDataURL('image/jpeg',.85).split(',')[1];
+    const r=await ask('This photo is a list of new English or Bengali words someone noted, often handwritten, sometimes with meanings. It may be sideways. Extract every noted word or phrase in order. For meaning, copy the noted meaning; if none is written, leave it empty. Never invent words; if a word is hard to read, give your best reading and set unsure to true. Reply with only a JSON array of {"word":"","meaning":"","unsure":false}.',data);
+    if(!Array.isArray(r)||!r.length)$('photoNote').textContent='No words found. Rotate the photo or take a clearer one.';
+    else if($('photo').open){$('photo').close();startReview();r.forEach(x=>{if(x?.word){addRow(String(x.word),String(x.meaning||''));if(x.unsure)$('revRows').lastChild.dataset.unsure='1'}})}
+  }catch(e){$('photoNote').textContent=why(e);if(e.code==='no_key')say(why(e))}
+  $('read').disabled=false;$('read').textContent='Read the words';
+};
+
+/* moving around */
+for(const b of $('nav').children)b.onclick=()=>{tab=b.dataset.v;render();scrollTo(0,0)};
+for(const b of $('langs').children)b.onclick=()=>{lang=b.dataset.l;renderHome()};
+$('dayBtn').onclick=()=>{tab='history';render();scrollTo(0,0)};
+$('pick').onchange=()=>{const d=$('pick').value;if(!d)return;if(words.some(w=>w.date===d))goDay(d);else $('pickNote').textContent='No words saved on '+nice(d,true)+'.'};
+
+/* settings and daily word */
+$('gear').onclick=showSettings;
+$('setBack').onclick=()=>window.__back();
+$('theme').value=localStorage.getItem('theme')||'auto';
+$('theme').onchange=()=>{localStorage.setItem('theme',$('theme').value);applyTheme()};
+$('key').value=localStorage.getItem('key')||'';$('model').value=localStorage.getItem('model')||'';
+$('saveKey').onclick=()=>{localStorage.setItem('key',$('key').value.trim());localStorage.setItem('model',$('model').value.trim());say('Saved.')};
+function dailyShow(){
+  if(!Native.daily)return;const d=JSON.parse(Native.daily()),two=n=>String(n).padStart(2,'0');
+  $('daily').hidden=false;$('dailyOn').checked=d.on;$('dailyAt').value=two(d.hour)+':'+two(d.minute);
+  $('dailyNote').textContent=d.on&&!d.allowed?'Notifications are blocked. Allow them in your phone settings.':d.on?'It may arrive a few minutes late.':'';
+}
+function dailySave(){const [h,m]=($('dailyAt').value||'09:00').split(':').map(Number);Native.setDaily($('dailyOn').checked,h,m);dailyShow()}
+$('dailyOn').onchange=dailySave;$('dailyAt').onchange=dailySave;
+$('dailyTest').onclick=()=>{$('dailyNote').textContent='Sending…';Native.testDaily()};
+
+const fromNotification=()=>{const id=Native.opened?.();if(id){for(const d of document.querySelectorAll('dialog[open]'))d.close();openWord(id)}};
+window.__open=fromNotification;
+window.__tested=t=>{$('dailyNote').textContent=t;renderHome()};
+window.__daily=()=>{dailyShow();applyTheme();render()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
+
+let stored=null;try{stored=JSON.parse(localStorage.getItem('diary'))}catch{}
+({words,arts}=stored||SEED||{words:[],arts:{}});
+if(stored)Native.sync?.(JSON.stringify(words));else persist();
+applyTheme();dailyShow();render();fromNotification();
+})();
+</script>
+</body>
+</html>

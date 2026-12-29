@@ -16,6 +16,11 @@ class Daily {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("daily", Context.MODE_PRIVATE); }
 
+    static String date() { return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()); }
+
+    /* The word sent in today's notification, so that the home screen shows the same one. */
+    static String todayWord(Context c) { return date().equals(prefs(c).getString("todayDate", "")) ? prefs(c).getString("today", "") : ""; }
+
     static void schedule(Context c) {
         SharedPreferences p = prefs(c);
         AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -70,6 +75,7 @@ class Daily {
             Picker.Article a = search.isAlive() ? Picker.saved(w.optJSONArray("refs")) : found[0];
             post(c, w, a);
             shown.put(w.optString("id"), System.currentTimeMillis());
+            p.edit().putString("today", w.optString("id")).putString("todayDate", date()).apply();
             SharedPreferences.Editor e = p.edit().putString("shown", shown.toString());
             if (a != null && !a.seen) {
                 sent.put(a.url);
