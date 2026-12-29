@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word diary</title>
+<meta name="claude:search" content="A private vocabulary diary for English and Bengali words. Photograph or upload a page of noted words, browse them day by day, have an article written that uses them, and find web articles where each word appears. Looks like a ruled notebook.">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* notebook: ruled paper, red margin, ink-blue actions */
+:root{--paper:#f4f7f8;--sheet:#fff;--ink:#17233b;--soft:#5a6780;--rule:#d5e0e8;--accent:#1f4e9c;--on:#fff;--margin:#c2413b;--mark:#ffe58a;--display:'Tiro Bangla',Georgia,serif;--body:'Hind Siliguri',system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#10151f;--sheet:#171f2d;--ink:#e6ecf5;--soft:#9aa7bd;--rule:#2b3649;--accent:#8fb4f5;--on:#0d1524;--margin:#e2726c;--mark:#5c4a0c;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#10151f;--sheet:#171f2d;--ink:#e6ecf5;--soft:#9aa7bd;--rule:#2b3649;--accent:#8fb4f5;--on:#0d1524;--margin:#e2726c;--mark:#5c4a0c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:18px}
+h1{font:400 2rem/1.2 var(--display);margin:0}h2{font:400 1.35rem/1.3 var(--display);margin:0 0 8px}
+p{margin:0}.soft{color:var(--soft);font-size:.9rem}
+button,.btn{font:600 .95rem var(--body);border:1px solid var(--accent);background:none;color:var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--accent);color:var(--on)}button:disabled{opacity:.55;cursor:default}
+button.link{border:0;padding:4px 0;font-weight:500}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+input{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:16px}
+[hidden]{display:none!important}
+#days{display:flex;gap:8px;overflow-x:auto;padding:2px}#days button{white-space:nowrap}
+#days button[aria-pressed=true],#tabs button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--margin)}
+li{border-bottom:1px solid var(--rule);padding:10px 0}
+.w{font:400 1.3rem var(--display)}
+li a{color:var(--accent);overflow-wrap:anywhere}.ref{font-size:.92rem;margin-top:4px}
+#text{font-family:var(--display);font-size:1.12rem;line-height:1.9;white-space:pre-wrap}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+#preview{max-width:100%;max-height:260px;border-radius:8px}
+.rev{display:grid;grid-template-columns:1fr 1.6fr auto;gap:6px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Word diary <span lang="bn">শব্দ ডায়েরি</span></h1><p class="soft">Note a word, read it in a story, find it in the wild.</p></header>
+<p id="note" class="sheet" hidden role="status"></p>
+
+<section class="sheet">
+<h2>Add words</h2>
+<div class="row"><button class="main" id="camBtn">Take photo</button><button id="galBtn">Upload from gallery</button><button id="typeBtn">Type a word</button></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="gal" accept="image/*" hidden>
+<div id="photo" hidden style="margin-top:10px"><img id="preview" alt="Your photo of noted words"><div class="row"><button id="rotate">Rotate</button><button class="main" id="read">Read the words</button><button class="link" id="cancelPhoto">Cancel</button></div></div>
+<div id="review" hidden><p class="soft" style="margin-top:10px">Check the spellings before saving.</p><div id="revRows"></div><div class="row" style="margin-top:10px"><button class="main" id="save">Save to today</button><button id="more">Add a row</button><button class="link" id="discard">Discard</button></div></div>
+</section>
+
+<div id="days" aria-label="Days"></div>
+<section class="sheet">
+<div class="row" id="tabs" style="margin-bottom:10px"><button data-l="bn"></button><button data-l="en"></button></div>
+<ol id="list"></ol>
+<p id="empty" class="soft">Loading your words…</p>
+</section>
+
+<section class="sheet" id="artBox" hidden>
+<h2 id="artTitle">Article of the day</h2>
+<p id="artNote" class="soft"></p>
+<div id="text"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="write">Write the article</button></div>
+</section>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const langOf=w=>/[\u0980-\u09FF]/.test(w)?'bn':'en';
+let words=[],arts={},day=null,lang='bn',db=null,sample=null,limits=null,photo=null,editing=null,loaded=false;
+const busy=new Set(),messages={};
+
+function say(m){$('note').textContent=m;$('note').hidden=!m;if(m)$('note').scrollIntoView({block:'nearest'})}
+const why=e=>({not_granted:'Claude is not allowed for this page. Reload and allow it to use this feature.',rate_limited:'Too many requests or a usage limit. Try again a little later.',image_rejected:'That picture could not be read. Try another photo.',invalid_json:'The answer came back garbled. Try again.',quota_exceeded:'Storage is full. Delete some older words.'}[e&&e.code]||'That did not work. Please try again.');
+const dayWords=()=>words.filter(w=>w.date===day);
+const list=()=>dayWords().filter(w=>w.lang===lang).sort((a,b)=>a.created-b.created);
+
+function render(){
+  const days=[...new Set(words.map(w=>w.date))].sort().reverse();
+  if(!days.includes(day))day=days[0]||today();
+  if(dayWords().length&&!list().length)lang=lang==='bn'?'en':'bn';
+  $('days').replaceChildren(...days.map(d=>{const b=el('button',{textContent:(d===today()?'Today, ':'')+nice(d),onclick:()=>{day=d;editing=null;render()}});b.setAttribute('aria-pressed',d===day);return b}));
+  for(const b of $('tabs').children){const n=dayWords().filter(w=>w.lang===b.dataset.l).length;b.textContent=(b.dataset.l==='bn'?'বাংলা':'English')+' ('+n+')';b.setAttribute('aria-pressed',b.dataset.l===lang)}
+  const ws=list();
+  $('empty').hidden=ws.length>0;
+  $('empty').textContent=!loaded?'Loading your words…':'No '+(lang==='bn'?'Bengali':'English')+' words for this day yet.';
+  if(!editing)$('list').replaceChildren(...ws.map(row));
+  renderArt(ws);
+}
+
+function row(w){
+  const li=el('li',{},el('div',{className:'w',textContent:w.word}),el('div',{textContent:w.meaning||'No meaning yet'}));
+  if(w.note)li.append(el('div',{className:'soft',textContent:w.note}));
+  for(const r of w.refs||[]){
+    if(!/^https?:\/\//.test(r.url))continue;
+    const d=el('div',{className:'ref'},el('a',{href:r.url,target:'_blank',rel:'noopener',textContent:r.title||r.url}));
+    if(r.line)d.append(el('span',{className:'soft',textContent:' · '+r.line}));
+    li.append(d);
+  }
+  if(messages[w.id])li.append(el('div',{className:'soft',textContent:messages[w.id]}));
+  const acts=el('div',{className:'row'});
+  if(sample&&limits?.webSearch)acts.append(el('button',{className:'link',textContent:busy.has(w.id)?'Searching the web…':(w.refs?.length?'Search again':'Find articles'),disabled:busy.has(w.id),onclick:()=>findRefs(w)}));
+  acts.append(el('button',{className:'link',textContent:'Edit',onclick:()=>edit(li,w)}));
+  const del=el('button',{className:'link',textContent:'Delete'});
+  del.onclick=()=>{if(del.textContent==='Delete'){del.textContent='Tap again to delete';return}db.doc('words/'+w.id).delete().catch(e=>say(why(e)))};
+  acts.append(del);li.append(acts);return li;
+}
+
+function edit(li,w){
+  editing=w.id;
+  const a=el('input',{id:'eWord',value:w.word,ariaLabel:'Word'}),b=el('input',{id:'eMean',value:w.meaning||'',ariaLabel:'Meaning'});
+  const done=()=>{editing=null;render()};
+  li.replaceChildren(a,b,el('div',{className:'row'},el('button',{className:'main',textContent:'Save changes',onclick:async()=>{
+    const word=a.value.trim();if(!word)return;
+    const patch={word,meaning:b.value.trim(),lang:langOf(word),note:''};
+    if(word!==w.word)patch.refs=[];
+    try{await db.doc('words/'+w.id).update(patch);done()}catch(e){say(why(e))}
+  }}),el('button',{className:'link',textContent:'Cancel',onclick:done})));
+}
+
+async function findRefs(w){
+  busy.add(w.id);delete messages[w.id];render();
+  try{
+    const r=await sample('Search the web for real articles, essays, news or stories that use the '+(w.lang==='bn'?'Bengali':'English')+' word "'+w.word+'" in running text. Skip dictionary and translation pages. Reply with only a JSON array of at most 3 objects {"url":"","title":"","line":"one short English sentence on how the article uses the word"}. Use only pages your search returned. Reply [] if none.',{webSearch:true,cache:false});
+    const seen=(r.sources||[]).map(s=>s.url);let found=[];
+    try{found=JSON.parse(r.text.slice(r.text.indexOf('['),r.text.lastIndexOf(']')+1))}catch{}
+    found=found.filter(f=>f&&seen.includes(f.url)).slice(0,3).map(f=>({url:f.url,title:String(f.title||''),line:String(f.line||'')}));
+    if(found.length)await db.doc('words/'+w.id).update({refs:found});
+    else messages[w.id]='No article found this time.';
+  }catch(e){messages[w.id]=why(e)}
+  busy.delete(w.id);render();
+}
+
+function renderArt(ws){
+  const key=day+'_'+lang,a=arts[key],writing=busy.has(key);
+  $('artBox').hidden=!ws.length;
+  if(writing)return;
+  $('artTitle').textContent=a?a.title:'Article of the day';
+  $('text').replaceChildren(...(a?a.body.split(/\[\[(.+?)\]\]/).map((s,i)=>i%2?el('mark',{textContent:s}):document.createTextNode(s)):[]));
+  const stale=a&&ws.map(w=>w.word).sort().join()!==[...a.words].sort().join();
+  $('artNote').textContent=messages[key]||(a?(stale?'Your words changed since this was written. Write it again to include them.':''):'One short piece using all '+ws.length+' words of this day.');
+  $('write').hidden=!sample;$('write').disabled=false;$('write').textContent=a?'Write it again':'Write the article';
+}
+
+$('write').onclick=async()=>{
+  const ws=list(),d=day,l=lang,key=d+'_'+l;if(!ws.length)return;
+  busy.add(key);delete messages[key];$('write').disabled=true;$('write').textContent='Writing…';
+  try{
+    const r=await sample.json('Write a short, natural diary-style article in '+(l==='bn'?'standard modern Bengali (চলিত ভাষা)':'clear everyday English')+' that uses every word below at least once, correctly and in the sense given, so the reader learns how to use it in conversation. Use several short paragraphs. Wrap each use of a listed word (including its inflected form) in [[double brackets]]. If an entry looks misspelled or is not a real word, use the closest real word. Reply with only JSON {"title":"","article":""}.\n\n'+ws.map(w=>w.word+' : '+(w.meaning||'')).join('\n'),{cache:false});
+    if(!r?.article)throw{code:'invalid_json'};
+    await db.doc('articles/'+key).set({date:d,lang:l,title:String(r.title||'Article of the day'),body:String(r.article),words:ws.map(w=>w.word),updated:Date.now()});
+  }catch(e){messages[key]=why(e)}
+  busy.delete(key);render();
+};
+
+/* adding words */
+function addRow(w='',m=''){
+  const n=$('revRows').children.length;
+  const r=el('div',{className:'rev'},el('input',{id:'rw'+n,value:w,placeholder:'Word',ariaLabel:'Word'}),el('input',{id:'rm'+n,value:m,placeholder:'Meaning (optional)',ariaLabel:'Meaning'}),el('button',{textContent:'✕',ariaLabel:'Remove row',onclick:()=>r.remove()}));
+  $('revRows').append(r);$('review').hidden=false;
+}
+const closeReview=()=>{$('revRows').replaceChildren();$('review').hidden=true};
+$('typeBtn').onclick=()=>{addRow();$('revRows').lastChild.firstChild.focus()};
+$('more').onclick=()=>addRow();
+$('discard').onclick=closeReview;
+$('save').onclick=async()=>{
+  if(!db)return say('Saving is not available in this view.');
+  const rows=[...$('revRows').children];$('save').disabled=true;say('');
+  try{
+    let i=0;
+    for(const r of rows){
+      const [a,b]=r.querySelectorAll('input'),word=a.value.trim();
+      if(word)await db.collection('words').add({word,meaning:b.value.trim(),lang:langOf(word),date:today(),created:Date.now()+i++,refs:[]});
+      r.remove();
+    }
+    day=today();closeReview();render();
+  }catch(e){say(why(e))}
+  $('save').disabled=false;
+};
+
+$('camBtn').onclick=()=>$('cam').click();
+$('galBtn').onclick=()=>$('gal').click();
+function show(blob){photo=blob;URL.revokeObjectURL($('preview').src);$('preview').src=URL.createObjectURL(blob);$('photo').hidden=false}
+for(const id of ['cam','gal'])$(id).onchange=e=>{const f=e.target.files[0];if(f){say('');show(f)}e.target.value=''};
+$('cancelPhoto').onclick=()=>{photo=null;$('photo').hidden=true};
+$('rotate').onclick=async()=>{
+  try{const img=await createImageBitmap(photo),k=Math.min(1,1600/Math.max(img.width,img.height)),w=img.width*k,h=img.height*k;
+  const c=el('canvas',{width:h,height:w}),x=c.getContext('2d');x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(img,0,0,w,h);
+  c.toBlob(show,'image/jpeg',.9)}catch{say('This picture could not be rotated.')}
+};
+$('read').onclick=async()=>{
+  $('read').disabled=true;$('read').textContent='Reading…';say('');
+  try{
+    const r=await sample.json('This photo is a list of new English or Bengali words someone noted, often handwritten, sometimes with meanings. It may be sideways. Extract every noted word or phrase in order. For meaning, use the noted meaning, or give a short one in the word\'s own language. Never invent words; if a word is hard to read, give your best reading and start its meaning with "(check spelling) ". Reply with only a JSON array of {"word":"","meaning":""}.',{images:photo,cache:false});
+    if(!Array.isArray(r)||!r.length)say('No words found. Rotate the photo or take a clearer one.');
+    else{r.forEach(x=>x?.word&&addRow(String(x.word),String(x.meaning||'')));$('photo').hidden=true}
+  }catch(e){say(why(e))}
+  $('read').disabled=false;$('read').textContent='Read the words';
+};
+for(const b of $('tabs').children)b.onclick=()=>{lang=b.dataset.l;editing=null;render()};
+
+/* keep unsaved review rows across page updates */
+window.claude?.hot?.snapshot(()=>({rows:[...$('revRows').children].map(r=>[...r.querySelectorAll('input')].map(i=>i.value))}));
+const restore=s=>(s?.rows||[]).forEach(([w,m])=>addRow(w,m));
+window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
+
+render();
+const off=()=>{$('camBtn').disabled=$('galBtn').disabled=true};
+off();
+window.claude?.use('sample').then(async s=>{
+  sample=s;if(!s)return say('Photo reading and writing are not available in this view.');
+  limits=await s.limits().catch(()=>null);
+  if(limits?.images)$('camBtn').disabled=$('galBtn').disabled=false;
+  render();
+});
+window.claude?.use('db').then(d=>{
+  db=d;
+  if(!d){loaded=true;render();return say('Your saved words cannot be reached. Sign in and reload.')}
+  const t=setTimeout(()=>say('Still waiting for your saved words.'),10000);
+  d.collection('words').onSnapshot(s=>{words=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache){clearTimeout(t);say('')}loaded=true;render()},e=>{clearTimeout(t);say(why(e))});
+  d.collection('articles').onSnapshot(s=>{arts=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));render()},e=>say(why(e)));
+});
+</script>
+</body>
+</html>

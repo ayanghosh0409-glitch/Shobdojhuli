@@ -1,0 +1,23 @@
+{
+ "words": [
+  {
+   "id": "s01",
+   "word": "serendipity",
+   "meaning": "a happy discovery made by chance",
+   "lang": "en",
+   "date": "2026-01-01",
+   "created": 1,
+   "refs": []
+  },
+  {
+   "id": "s02",
+   "word": "অপূর্ব",
+   "meaning": "খুব সুন্দর",
+   "lang": "bn",
+   "date": "2026-01-01",
+   "created": 2,
+   "refs": []
+  }
+ ],
+ "arts": {}
+}
