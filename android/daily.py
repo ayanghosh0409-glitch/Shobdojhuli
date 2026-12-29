@@ -4,7 +4,7 @@ rep('<details id="settings">' if '<details id="settings">' in s else '<details  
 <div class="row"><label for="dailyAt">Time</label><input type="time" id="dailyAt" value="09:00"><button class="link" id="dailyTest">Send a test now</button></div><p id="dailyNote" class="soft" role="status"></p></section>
 '''+('<details id="settings">' if '<details id="settings">' in s else '<details  id="settings">'))
 rep("localStorage.setItem('diary',JSON.stringify({words,arts}))","localStorage.setItem('diary',JSON.stringify({words,arts}));Native.sync?.(JSON.stringify(words))")
-rep('#preview{','#daily label{display:block}#daily input[type=checkbox]{width:auto;margin:0 8px 0 0}#daily input[type=time]{flex:1}#preview{')
+rep('#preview{','#daily label{display:block}#daily input[type=checkbox]{width:auto;margin:0 8px 0 0}#daily input[type=time]{flex:1;min-width:10.5em}#preview{')
 rep("function row(w){","""function dailyShow(){
   if(!Native.daily)return;const d=JSON.parse(Native.daily()),two=n=>String(n).padStart(2,'0');
   $('daily').hidden=false;$('dailyOn').checked=d.on;$('dailyAt').value=two(d.hour)+':'+two(d.minute);
