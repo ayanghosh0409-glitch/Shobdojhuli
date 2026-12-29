@@ -9,6 +9,8 @@ STUB='''window.log=[];window.Native={http(id,u,k,body){let t;
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)));pg.add_init_script(STUB);pg.goto(page.as_uri());pg.wait_for_timeout(400)
+    pg.screenshot(path='/tmp/splash.png')
+    assert pg.is_visible('#splash') and pg.evaluate('log.length')==0;pg.wait_for_selector('#splash',state='detached',timeout=3000);print('ok   splash leaves on its own')
     def check(ok,name):
         print('ok  ' if ok else 'FAIL',name);assert ok
     def shot(n): pg.screenshot(path=f'/tmp/{n}.png')

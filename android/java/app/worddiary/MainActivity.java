@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
         openId = wordFrom(getIntent());
         Daily.schedule(this);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF14463A); /* same green as the splash, so nothing flashes white */
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
