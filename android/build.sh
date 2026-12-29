@@ -5,7 +5,9 @@ J=/usr/lib/android-sdk/platforms/android-23/android.jar
 mkdir -p assets
 python3 build_page.py
 rm -rf out && mkdir -p out/classes
-javac -nowarn -source 8 -target 8 -classpath $J -d out/classes java/app/worddiary/*.java
+mkdir -p out/gen
+aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -I $J
+javac -nowarn -source 8 -target 8 -classpath $J -d out/classes java/app/worddiary/*.java out/gen/app/worddiary/R.java
 dalvik-exchange --dex --min-sdk-version=29 --output=out/classes.dex out/classes
 aapt package -f -M AndroidManifest.xml -S res -A assets -I $J -F out/u.apk
 (cd out && aapt add u.apk classes.dex >/dev/null)

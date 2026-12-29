@@ -10,6 +10,7 @@ A small app for remembering new English and Bangla words noted while reading.
 - Day-wise word list, split into English and Bangla
 - A short article for each day that uses all the words
 - Reference articles where each word appears
+- A daily notification with one word, its meaning, a new article and a web search button (Android)
 
 ## Layout
 - `web/word-diary.html`: the web app (made to run as a Claude artifact)
@@ -27,6 +28,11 @@ Never commit the key.
 ## Tests
 From a built `android/` folder (needs Playwright): `python3 tests/test_layout.py` and `python3 tests/test_meaning.py`.
 They print their results for you to check.
+
+Word and article picking (needs `libandroid-json-org-java`), from `android/`:
+
+    javac -encoding utf8 -d /tmp/pt -cp /usr/share/java/json-android.jar java/app/worddiary/Picker.java tests/PickerTest.java
+    java -cp /tmp/pt:/usr/share/java/json-android.jar app.worddiary.PickerTest
 
 ## API key
 Add your own Gemini API key in the app's Settings. No key is stored in this repository.

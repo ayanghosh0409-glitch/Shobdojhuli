@@ -18,9 +18,12 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> pending;
     private Uri shot;
+    private volatile String openId = "";
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        openId = wordFrom(getIntent());
+        Daily.schedule(this);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -69,6 +72,32 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    /* Reopening from the recent apps list must not jump to the old notification's word again. */
+    private static String wordFrom(Intent i) {
+        String id = i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 ? null : i.getStringExtra("word");
+        return id == null ? "" : id;
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        openId = wordFrom(i);
+        web.evaluateJavascript("window.__open && window.__open()", null);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        web.evaluateJavascript("window.__daily && window.__daily()", null);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        web.evaluateJavascript("window.__daily && window.__daily()", null);
+    }
+
+    private void askToNotify() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+    }
+
     @Override protected void onActivityResult(int code, int result, Intent data) {
         if (code != 1 || pending == null) return;
         Uri[] out = null;
@@ -90,6 +119,38 @@ public class MainActivity extends Activity {
 
     /* Network calls run here so that the page is not limited by browser cross-origin rules. */
     private class Bridge {
+        @JavascriptInterface public void sync(String words) { Daily.prefs(MainActivity.this).edit().putString("words", words).apply(); }
+
+        @JavascriptInterface public String opened() { String id = openId; openId = ""; return id; }
+
+        @JavascriptInterface public String daily() {
+            android.content.SharedPreferences p = Daily.prefs(MainActivity.this);
+            return "{\"on\":" + p.getBoolean("on", false) + ",\"hour\":" + p.getInt("hour", 9) + ",\"minute\":" + p.getInt("minute", 0)
+                + ",\"allowed\":" + Daily.allowed(MainActivity.this) + "}";
+        }
+
+        @JavascriptInterface public void setDaily(final boolean on, int hour, int minute) {
+            Daily.prefs(MainActivity.this).edit().putBoolean("on", on).putInt("hour", hour).putInt("minute", minute).remove("due").apply();
+            Daily.schedule(MainActivity.this);
+            if (on) runOnUiThread(new Runnable() { @Override public void run() { askToNotify(); } });
+        }
+
+        @JavascriptInterface public void testDaily() {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    web.evaluateJavascript("window.__tested('Allow notifications, then tap the test again.')", null);
+                    askToNotify();
+                } });
+                return;
+            }
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    final String js = "window.__tested(" + JSONObject.quote(Daily.show(MainActivity.this)) + ")";
+                    runOnUiThread(new Runnable() { @Override public void run() { web.evaluateJavascript(js, null); } });
+                }
+            }).start();
+        }
+
         @JavascriptInterface public void http(final int id, final String url, final String key, final String body) {
             new Thread(new Runnable() {
                 @Override public void run() {
